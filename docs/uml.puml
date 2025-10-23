@@ -1,0 +1,99 @@
+@startuml
+hide empty members
+skinparam classAttributeIconSize 0
+
+package "org.example.family" {
+  class Gender <<enum>>
+  abstract class Person {
+    - id: String
+    - fullName: String
+    - gender: Gender
+    - birthYear: int
+    - deathYear: Integer
+    - parents: Set<Person>
+    - children: Set<Person>
+    - spouse: Person
+    - marriageYear: Integer
+    + getId(): String
+    + getFullName(): String
+    + getGender(): Gender
+    + getBirthYear(): int
+    + getDeathYear(): Integer
+    + isAlive(): boolean
+    + ageIn(year: int): int
+    + getParents(): Set<Person>
+    + getChildren(): Set<Person>
+    + getSpouse(): Optional<Person>
+    + getMarriageYear(): Optional<Integer>
+    # linkParentChild(parent: Person)
+    # linkSpouses(other: Person, year: int)
+    # unlinkSpouses()
+    + getRole(): String
+  }
+  class Adult
+  class Minor
+  class PersonFactory {
+    + create(fullName: String, gender: Gender, birthYear: int, deathYear: Integer): Person
+  }
+  class IdGenerator {
+    + nextId(): String
+  }
+  class FamilyTree {
+    - people: Map<String, Person>
+    + addPerson(fullName: String, gender: Gender, birthYear: int, deathYear: Integer): Person
+    + getPerson(id: String): Person
+    + addParentChild(parentId: String, childId: String)
+    + marry(aId: String, bId: String, year: int)
+    + spouseOf(id: String): Optional<Person>
+    + childrenOf(id: String): List<Person>
+    + siblingsOf(id: String): List<Person>
+    + ancestorsOf(id: String, generations: int): List<Person>
+    + descendantsOf(id: String, generations: int): List<Person>
+  }
+}
+
+package "org.example.family.traversal" {
+  interface TraversalStrategy {
+    + traverse(root: Person, generations: int): List<Person>
+  }
+  class DFSTraversal
+  class BFSTraversal
+}
+
+package "org.example.family.renderer" {
+  interface Renderer {
+    + renderAncestors(person: Person, generations: int): List<String>
+    + renderDescendants(person: Person, generations: int): List<String>
+    + renderOneLine(person: Person): String
+  }
+  class IndentedTreeRenderer
+  class LineRenderer
+}
+
+package "org.example.family.cli" {
+  class Cli
+}
+
+Person <|-- Adult
+Person <|-- Minor
+PersonFactory ..> Person : creates
+IdGenerator ..> PersonFactory : used by
+FamilyTree o--> Person : aggregates
+FamilyTree ..> TraversalStrategy : uses (optional)
+Renderer ..> Person
+Cli ..> FamilyTree
+Cli ..> Renderer
+
+note right of Person
+Composite pattern: Person acts as node with children and parents
+end note
+
+note right of TraversalStrategy
+Strategy pattern: DFSTraversal and BFSTraversal
+end note
+
+note right of PersonFactory
+Simple Factory pattern: centralize creation + IDs
+end note
+
+@enduml
